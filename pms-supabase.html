@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>EasyProperty – Property Management System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--pri:#0FA597;--pri-d:#0C8A7E;--bg:#F5F7FA;--card:#fff;--tx:#111827;--mu:#4B5563;--bd:#E5E7EB;--soft:#E8F6F4;--sh:0 4px 24px rgba(16,24,40,.06);--lime:#C8F560;--deep:#0B3D2E}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1415;--card:#192022;--tx:#F3F4F6;--mu:#9CA3AF;--bd:#2A3436;--soft:#12332F;--sh:none}}
+:root[data-theme="dark"]{--bg:#0F1415;--card:#192022;--tx:#F3F4F6;--mu:#9CA3AF;--bd:#2A3436;--soft:#12332F;--sh:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Plus Jakarta Sans","DM Sans",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{display:flex;min-height:100vh}
+#sidebar{width:230px;background:var(--card);border-right:1px solid var(--bd);padding:20px 14px;position:sticky;top:0;height:100vh;flex-shrink:0}
+.logo{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px;margin-bottom:24px}
+.logo i{width:34px;height:34px;background:var(--pri);border-radius:10px;display:grid;place-items:center;color:#fff;font-style:normal}
+.nav{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border:0;background:none;border-radius:12px;color:var(--mu);cursor:pointer;text-align:left;margin-bottom:2px}
+.nav:hover{background:var(--bg)}.nav.on{background:var(--soft);color:var(--pri);font-weight:600}
+#main{flex:1;min-width:0;padding:20px 28px}
+#top{display:flex;gap:12px;align-items:center;margin-bottom:22px}
+.search{flex:1;padding:11px 16px;border-radius:999px;border:1px solid var(--bd);background:var(--card)}
+.btn{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:9px 16px;cursor:pointer;font-weight:600}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff;border-radius:999px}.btn.p:hover{background:var(--pri-d)}
+.btn:focus-visible,.nav:focus-visible,.chip:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.btn.sm{padding:5px 12px;font-size:12px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:0}.mu{color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;box-shadow:var(--sh)}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.g2{grid-template-columns:1.2fr 1fr}
+.kpi b{display:block;font-size:26px}.badge{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--pri)}
+.s-Active{background:#DCFCE7;color:#15803D}.s-Pending{background:#FEF3C7;color:#B45309}.s-Sold{background:#374151;color:#fff}.s-Overdue{background:#FEE2E2;color:#B91C1C}
+.pc{padding:0;overflow:hidden;cursor:pointer}.pc .im{height:150px;position:relative;display:grid;place-items:center;color:#fff;font-weight:600}
+.pc .st{position:absolute;top:10px;left:10px}.pc .fav{position:absolute;top:8px;right:8px;background:#fff;color:#EF4444;border:0;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:16px}
+.pc .bd{padding:14px}.price{color:var(--pri);font-weight:800;font-size:17px}
+.list .pc{display:flex}.list .pc .im{width:200px;height:auto;flex-shrink:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer}.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.bar{display:flex;align-items:flex-end;gap:10px;height:150px}.bar div{flex:1;background:var(--soft);border-radius:8px 8px 0 0;position:relative}.bar div.hi{background:var(--pri)}.bar span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--mu)}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
+.kan{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;overflow-x:auto}
+.col{background:var(--soft);border-radius:16px;padding:10px;min-height:300px}.col.over{outline:2px dashed var(--pri)}
+.lead{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:8px;cursor:grab}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--bd)}th{color:var(--mu);font-size:12px}
+.tbl{overflow-x:auto}
+dialog{border:0;border-radius:20px;padding:24px;background:var(--card);color:var(--tx);width:min(440px,92vw)}dialog::backdrop{background:rgba(0,0,0,.45)}
+label{display:block;font-weight:600;margin:10px 0 4px}input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg)}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none}#toast.on{opacity:1}
+.view{display:none}.view.on{display:block}
+#login{display:none;min-height:100vh;place-items:center;padding:20px}body.out #login{display:grid}body.out #app{display:none}.lg{width:min(430px,100%)}.demo{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.err{color:#B91C1C;min-height:20px;margin-top:8px}.ufoot{position:absolute;bottom:16px;left:14px;right:14px;padding-top:12px;border-top:1px solid var(--bd)}.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;margin-bottom:10px}.sel{width:auto;padding:5px 8px}
+@media(max-width:900px){.ufoot{position:static;border:0;padding:0 8px;display:flex;gap:8px;align-items:center;white-space:nowrap}#app{flex-direction:column}#sidebar{width:100%;height:auto;position:static;display:flex;gap:4px;overflow-x:auto;padding:10px}.logo{display:none}.nav{width:auto;white-space:nowrap}.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}#main{padding:16px}.list .pc{flex-direction:column}.list .pc .im{width:auto;height:130px}}
+
+.pc .im{background-size:cover;background-position:center}
+#dlg{width:min(560px,94vw);max-height:92vh;overflow:auto}
+#map{height:520px;border-radius:20px;border:1px solid var(--bd);margin-top:16px;z-index:0}
+.pin{background:var(--pri);color:#fff;font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);display:inline-block;transform:translate(-50%,-100%)}
+.gal .main{width:100%;height:240px;object-fit:cover;border-radius:12px;margin-top:10px}
+.thumbs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.thumbs>img{width:56px;height:44px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}.thumbs>img.on{border-color:var(--pri)}
+.ph{position:relative;width:72px}.ph img{width:72px;height:56px;object-fit:cover;border-radius:8px}
+.ph .x{position:absolute;top:2px;right:2px;border:0;background:rgba(0,0,0,.65);color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer;line-height:1}
+.ph .cv{display:block;font-size:10px;text-align:center;border:0;background:none;color:var(--pri);cursor:pointer;padding:0;width:100%}
+.day{background:var(--soft);border-radius:14px;padding:8px;min-height:110px;min-width:0}.day.over{outline:2px dashed var(--pri)}.day.today{outline:2px solid var(--pri)}.day.dim{opacity:.55}
+.ev{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:3px 6px;margin-top:4px;font-size:12px;cursor:grab;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(90px,1fr));gap:6px;overflow-x:auto;margin-top:16px}
+.tev{position:absolute;background:var(--soft);border-left:4px solid var(--pri);border-radius:8px;padding:4px 8px;font-size:12px;overflow:hidden;cursor:grab;touch-action:none;user-select:none;box-shadow:var(--sh)}
+.tev .rz{position:absolute;left:0;right:0;bottom:0;height:9px;cursor:ns-resize;background:rgba(15,165,151,.35)}
+body{background-image:var(--bgimg);background-attachment:fixed;background-size:cover}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body::before{background:rgba(15,20,21,.82)}}
+:root[data-theme="dark"] body::before{background:rgba(15,20,21,.82)}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body class="out"><div id="app">
+<nav id="sidebar" aria-label="Main"><div class="logo"><i>▦</i>EasyProperty</div></nav>
+<main id="main">
+<div id="top"><input id="gs" class="search" placeholder="Search properties…" aria-label="Search properties"><div style="position:relative"><button class="btn" id="bell" aria-label="Notifications">🔔<span id="bc" class="badge" style="display:none;background:#EF4444;color:#fff;margin-left:4px"></span></button><div id="np" class="card" style="display:none;position:absolute;right:0;top:46px;width:min(360px,90vw);max-height:420px;overflow:auto;z-index:1000"></div></div><button class="btn" id="bg" aria-label="Choose background">🎨</button><button class="btn" id="theme" aria-label="Toggle theme">◐</button><button class="btn p" id="addBtn">+ New Listing</button></div>
+<div id="content"></div></main></div>
+<div id="login"><div class="card lg"><div class="logo"><i>▦</i>EasyProperty</div>
+<div id="signin"><h1 id="lt">Sign in</h1><p class="mu" style="margin:0">Property Management System</p>
+<form id="lf"><label for="le">Email</label><input id="le" type="email" autocomplete="username"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"><div class="err" id="lerr" role="alert"></div><button class="btn p" id="lsub" style="width:100%;margin-top:6px">Sign in</button></form>
+<p style="text-align:center"><button class="btn sm" id="fp" type="button">Forgot password?</button></p>
+<p class="mu" style="text-align:center;margin:10px 0 4px">Pick a background</p><div class="demo" id="lth" style="justify-content:center"></div></div>
+<form id="rf" style="display:none"><h1>Set a new password</h1><p class="mu" style="margin:0">Choose a new password for your account.</p><label for="rp">New password</label><input id="rp" type="password" autocomplete="new-password"><label for="rp2">Confirm password</label><input id="rp2" type="password" autocomplete="new-password"><div class="err" id="rerr" role="alert"></div><button class="btn p" style="width:100%;margin-top:6px">Update password</button></form></div></div>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+// ===== 1. PASTE YOUR SUPABASE PROJECT SETTINGS (Project Settings > API) =====
+const SUPABASE_URL='https://nytfbnulvhhqfxkcabtt.supabase.co', SUPABASE_ANON_KEY='sb_publishable_Q0nkvTSSf5Z2-I_RF8g2sg_v0HteFhD';
+// ============================================================================
+// ===== 2. YOUR COMPANY DETAILS (printed on every invoice) =====
+const COMPANY={name:'EasyProperty',address:'Your company address, City, Country',email:'accounts@example.com',phone:'',taxId:'',taxRate:0,terms:'Payment is due within 14 days of the invoice date.'};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const money=n=>'$'+Number(n||0).toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cols=['#0FA597','#3B82F6','#8B5CF6','#F59E0B','#EC4899','#10B981'];
+const configured=!SUPABASE_URL.startsWith('YOUR_');
+const sb=configured?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const NAV=[['dashboard','▦ Dashboard'],['properties','⌂ Properties'],['leads','◎ Leads'],['bookings','▤ Bookings'],['calendar','▦ Calendar'],['transactions','▣ Transactions'],['weekly','▥ Weekly report'],['analytics','◔ Analytics'],['agents','☺ Agents'],['owners','⌂ Owners'],['buyers','♡ Buyers'],['admin','⚙ Admin']];
+const ACCESS={admin:NAV.map(n=>n[0]).filter(x=>x!='weekly'),manager:NAV.map(n=>n[0]).filter(x=>x!='admin'&&x!='weekly'),agent:['dashboard','properties','leads','bookings','calendar','buyers'],owner:['dashboard','properties','transactions','weekly','analytics'],buyer:['dashboard','properties','bookings']};
+const ROLES=['admin','manager','agent','owner','buyer'],STAFF=['admin','manager','agent'],STAGES=['New','Contacted','Viewing','Offer','Closed'],TYPES=['Apartment','Villa','Penthouse','Loft'];
+let me=null,reg=false,D={props:[],leads:[],books:[],tx:[],users:[],saves:[],favs:new Set()},S={view:'dashboard',filter:'All',mode:'grid',q:'',type:'',sort:'new',near:null,radius:'25',calOff:0,calMoff:0,calDoff:0,h0:6,h1:22,calMode:'week',calMine:false,beds:'',min:'',max:'',fav:''};
+const sum=a=>a.reduce((s,x)=>s+Number(x.price??x.amount??0),0);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2500)}
+function modal(html,onSave,label='Save'){const d=$('#dlg');d.innerHTML=html+`<div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button class="btn" id="cl" type="button">Close</button>${onSave?`<button class="btn p" id="sv" type="button">${label}</button>`:''}</div>`;if(!d.open)d.showModal();$('#cl').onclick=()=>d.close();if(onSave)$('#sv').onclick=async()=>{const b=$('#sv');b.disabled=true;try{await onSave();d.close()}catch(e){toast(e.message||'Something went wrong');b.disabled=false}}}
+const must=r=>{if(r.error)throw r.error;return r.data};
+
+// ---------- auth & data ----------
+async function loadAll(){
+const [p,l,b,t,f]=await Promise.all([sb.from('properties').select('*').order('created_at',{ascending:false}),sb.from('leads').select('*').order('created_at'),sb.from('bookings').select('*').order('created_at',{ascending:false}),sb.from('transactions').select('*').order('created_at',{ascending:false}),sb.from('favorites').select('property_id')]);
+D.props=must(p);D.leads=must(l);D.books=must(b);D.tx=must(t);D.favs=new Set(must(f).map(x=>x.property_id));
+D.saves=((await sb.from('saved_searches').select('*').order('created_at',{ascending:false})).data)||[];
+D.users=['admin','manager','agent'].includes(me.role)?must(await sb.from('profiles').select('*').order('created_at')):[]}
+async function start(user){const r=await sb.from('profiles').select('*').eq('id',user.id).single();
+if(r.error||!r.data.active){await sb.auth.signOut();me=null;$('#lerr').textContent=r.error?'Signed in, but this account has no profile yet. Run create-admin.sql in the Supabase SQL Editor to repair it.':'This account is deactivated.';route();return}
+me=r.data;S.calMine=me.role=='agent';try{const h=JSON.parse(localStorage.getItem('pms_hours'));if(h){S.h0=h[0];S.h1=h[1]}}catch(e){}applyTheme(me.theme||ROLE_THEME[me.role]);try{await loadAll();await loadNotes()}catch(e){toast(e.message)}listen();buildNav();route()}
+async function boot(){if(!configured){$('#lerr').textContent='Setup needed: add your Supabase URL and anon key at the top of this file’s script.';return}
+if(RECOVERY){showRecover();return}
+const {data}=await sb.auth.getSession();if(data.session)await start(data.session.user);else route()}
+
+$('#lf').onsubmit=async e=>{e.preventDefault();const err=$('#lerr'),btn=$('#lsub');if(!configured){boot();return}err.textContent='';btn.disabled=true;
+const em=$('#le').value.trim(),pw=$('#lp').value;
+try{if(reg){const nm=$('#ln').value.trim();if(!nm||pw.length<6)throw Error('Enter your name and a password of 6+ characters.');
+const r=await sb.auth.signUp({email:em,password:pw,options:{data:{name:nm}}});if(r.error)throw r.error;
+if(!r.data.session){err.textContent='Check your email to confirm your account, then sign in.';return}await start(r.data.user)}
+else{const r=await sb.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;await start(r.data.user)}}
+catch(x){err.textContent=/not confirmed/i.test(x.message)?'Please confirm your email first, or turn off “Confirm email” in Supabase under Authentication.':/invalid login/i.test(x.message)?'Incorrect email or password. This version has no built-in demo accounts: create your admin with create-admin.sql.':x.message}finally{btn.disabled=false;$('#lp').value=''}};
+let RECOVERY=/type=recovery/.test(location.hash);
+$('#fp').onclick=()=>modal(`<h2>Reset your password</h2><p class="mu">Enter your account email and we’ll send you a reset link.</p><label for="fe">Email</label><input id="fe" type="email" value="${esc($('#le').value)}">`,async()=>{const em=$('#fe').value.trim();if(!em)throw Error('Enter your email.');const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});if(r.error)throw r.error;toast('If that email has an account, a reset link is on its way.')},'Send reset link');
+function showRecover(){$('#signin').style.display='none';$('#rf').style.display='block';document.body.classList.add('out')}
+$('#rf').onsubmit=async e=>{e.preventDefault();const a=$('#rp').value,b=$('#rp2').value,err=$('#rerr');err.textContent='';if(a.length<8){err.textContent='Use at least 8 characters.';return}if(a!==b){err.textContent='The passwords do not match.';return}
+const r=await sb.auth.updateUser({password:a});if(r.error){err.textContent=r.error.message;return}
+toast('Password updated');RECOVERY=false;history.replaceState(null,'',location.pathname+location.search);$('#rf').style.display='none';$('#signin').style.display='block';const s=await sb.auth.getSession();if(s.data.session)await start(s.data.session.user);else route()};
+function changePw(){modal(`<h2>Change password</h2><label for="cp1">New password</label><input id="cp1" type="password" autocomplete="new-password"><label for="cp2">Confirm password</label><input id="cp2" type="password" autocomplete="new-password">`,async()=>{const a=$('#cp1').value;if(a.length<8)throw Error('Use at least 8 characters.');if(a!==$('#cp2').value)throw Error('The passwords do not match.');const r=await sb.auth.updateUser({password:a});if(r.error)throw r.error;toast('Password updated')},'Update password')}
+function buildNav(){$$('.nav,.ufoot').forEach(e=>e.remove());
+$('#sidebar').insertAdjacentHTML('beforeend',NAV.filter(n=>ACCESS[me.role].includes(n[0])).map(n=>`<button class="nav" data-v="${n[0]}">${n[1]}</button>`).join('')+`<div class="ufoot"><b>${esc(me.name)}</b><div class="mu">${me.role}</div>${['agent','owner'].includes(me.role)?`<label style="font-weight:400;font-size:12px;margin:6px 0"><input type="checkbox" id="dg" style="width:auto" ${me.digest!==false?'checked':''}> Email summaries</label>`:''}<button class="btn sm" id="cpw">Change password</button> <button class="btn sm" id="out">Sign out</button></div>`);
+$$('.nav').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
+$('#out').onclick=async()=>{if(NCH){sb.removeChannel(NCH);NCH=null}await sb.auth.signOut();me=null;$$('.nav,.ufoot').forEach(e=>e.remove());route()};
+if($('#dg'))$('#dg').onchange=async()=>{const v=$('#dg').checked,r=await sb.from('profiles').update({digest:v}).eq('id',me.id);if(r.error){$('#dg').checked=!v;return toast(r.error.message)}me.digest=v;toast(v?'Email summaries on':'Email summaries off')};
+$('#cpw').onclick=changePw;
+$('#addBtn').style.display=STAFF.includes(me.role)?'':'none'}
+
+// ---------- views ----------
+const imgs=p=>p.images&&p.images.length?p.images:(p.image_url?[p.image_url]:[]);
+const short=n=>n>=1e6?'$'+(+(n/1e6).toFixed(2))+'M':'$'+Math.round(n/1e3)+'k';
+const img=p=>imgs(p).length?`background-image:url('${esc(imgs(p)[0])}')`:`background:linear-gradient(135deg,${cols[p.id%6]},${cols[(p.id+2)%6]})`;
+const card=p=>`<div class="card pc" data-id="${p.id}"><div class="im" style="${img(p)}">${imgs(p).length?'':esc(p.type||'')}${imgs(p).length>1?`<span class="badge" style="position:absolute;bottom:10px;right:10px;background:#fff;color:#111">${imgs(p).length} photos</span>`:''}<span class="badge st s-${p.status}">${p.status.toUpperCase()}</span><button class="fav" data-f="${p.id}" aria-label="Favorite">${D.favs.has(p.id)?'♥':'♡'}</button></div><div class="bd"><b>${esc(p.name)}</b><div class="mu">${esc(p.location)}</div>${p.agent_name?`<div class="mu">Agent: ${esc(p.agent_name)}</div>`:''}<div class="mu">${p.beds} bd · ${p.baths} ba</div>${S.near&&p._d!=null?`<div class="mu">📍 ${p._d.toFixed(1)} km away</div>`:''}<div class="price">${money(p.price)}</div></div></div>`;
+const kpis=k=>`<div class="grid g4" style="margin:16px 0">${k.map(x=>`<div class="card kpi"><b>${x[1]}</b><span class="mu">${x[0]}</span></div>`).join('')}</div>`;
+const bookRow=(b,act)=>`<div class="row"><div><b>${esc(b.client_name)}</b><div class="mu">${esc(b.property)} · ${esc(b.slot)}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="badge s-${b.status}">${b.status=='Active'?'Approved':b.status}</span>${act&&b.status!='Active'?`<button class="btn p sm" data-ap="${b.id}">Approve</button>`:''}${act?`<button class="btn sm" data-re="${b.id}">Propose new</button>`:''}</div></div>`;
+const sel=(k,o)=>`<select class="sel" data-k="${k}" aria-label="${k}">${o.map(x=>`<option value="${x[0]}" ${S[k]==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`;
+function bars(a){const m=Math.max(1,...a.map(x=>x[1]));return `<div class="bar" style="margin:16px 0 26px">${a.map((x,i)=>`<div class="${i==0?'hi':''}" style="height:${Math.max(4,x[1]/m*100)}%"><span>${esc(x[0])}</span></div>`).join('')}</div>`}
+function donut(d){const t=d.reduce((a,x)=>a+x[1],0)||1;let o=25;return `<svg viewBox="0 0 36 36" width="150" height="150" role="img" aria-label="Chart">${d.map((x,i)=>{const v=x[1]/t*100,s=`<circle cx="18" cy="18" r="15.9" fill="none" stroke="${cols[i]}" stroke-width="5" stroke-dasharray="${v} ${100-v}" stroke-dashoffset="${o}"/>`;o-=v;return s}).join('')}</svg>`}
+const empty=t=>`<p class="mu">${t}</p>`;
+
+function vDash(){const R=me.role,pr=D.props,act=pr.filter(p=>p.status=='Active'),pend=D.books.filter(b=>b.status!='Active'),sold=D.tx.filter(t=>t.status=='Sold');let k,t1,t2,low;
+if(R=='owner'){k=[['My properties',pr.length],['Active',act.length],['Portfolio value',money(sum(pr))],['Income received',money(sum(sold))]];t1='My portfolio';t2='Recent transactions';low=D.tx.slice(0,5).map(t=>`<div class="row"><span>${esc(t.property)}</span><span>${money(t.amount)}</span><span class="badge s-${t.status}">${t.status}</span></div>`).join('')||empty('No transactions yet.')}
+else if(R=='buyer'){k=[['Saved homes',D.favs.size],['Viewing requests',D.books.length],['Approved viewings',D.books.filter(b=>b.status=='Active').length],['Homes available',act.length]];t1='Featured homes';t2='My viewing requests';low=D.books.map(b=>bookRow(b,false)).join('')||empty('No requests yet. Open a property to request a viewing.')}
+else if(R=='agent'){k=[['My open leads',D.leads.filter(l=>l.stage!='Closed').length],['Viewing requests',pend.length],['Active listings',act.length],['Pipeline value',money(sum(pr.filter(p=>p.status!='Sold')))]];t1='Listings';t2='Action required';low=pend.map(b=>bookRow(b,true)).join('')||empty('All caught up.')}
+else{k=[['Total listings',pr.length],['New leads',D.leads.filter(l=>l.stage=='New').length],['Active listings',act.length],['Closed revenue',money(sum(sold))]];t1='Property showcase';t2='Action required';low=pend.map(b=>bookRow(b,true)).join('')||empty('All caught up.')}
+const side=STAFF.includes(R)&&R!='agent'?`<div class="card"><h2>Leads by stage</h2>${bars(STAGES.map(s=>[s,D.leads.filter(l=>l.stage==s).length]))}</div>`:'';
+return `<h1>${R=='buyer'?'Welcome, '+esc(me.name):'Dashboard'}</h1><p class="mu">${R} view</p>${kpis(k)}<div class="row" style="border:0"><h2>${t1}</h2><a href="#properties" class="mu">View all →</a></div><div class="grid g3">${pr.slice(0,4).map(card).join('')||empty('No properties yet.')}</div><div class="grid ${side?'g2':''}" style="margin-top:20px"><div class="card"><h2>${t2}</h2>${low}</div>${side}</div>`}
+
+function filt(){const f=D.props.filter(p=>(S.filter=='All'||p.status==S.filter)&&(!S.type||p.type==S.type)&&(!S.fav||D.favs.has(p.id))&&(p.name+(p.location||'')+(p.agent_name||'')).toLowerCase().includes(S.q.toLowerCase())&&(!S.beds||p.beds>=+S.beds)&&(!S.min||p.price>=+S.min)&&(!S.max||p.price<=+S.max));
+let r=f;if(S.near)r=f.filter(p=>{p._d=p.lat!=null?km(S.near,p):null;return p._d!=null&&p._d<=+S.radius});
+r.sort((a,b)=>S.sort=='lo'?a.price-b.price:S.sort=='hi'?b.price-a.price:S.near?a._d-b._d:0);return r}
+const km=(a,p)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(p.lat-a.lat),dg=r(p.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(p.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const savedRow=()=>`<div class="chips" style="margin-bottom:0">${(D.saves||[]).map(s=>`<span style="display:inline-flex;gap:2px"><button class="chip" data-apply="${s.id}">★ ${esc(s.name)}</button><button class="chip" data-alert="${s.id}" title="Email and in-app alerts for new matches" aria-label="Toggle alerts for ${esc(s.name)}">${s.alerts===false?'🔕':'🔔'}</button><button class="chip" data-delss="${s.id}" aria-label="Delete saved search ${esc(s.name)}">×</button></span>`).join('')}<button class="btn sm" data-savess>Save this search</button></div>`;
+function saveSearch(){modal(`<h2>Save this search</h2><p class="mu">Saves your current search, filters and location. You’ll get an alert when a new listing matches (switch it off with the 🔔 button).</p><label for="sn">Name</label><input id="sn" placeholder="e.g. 2 beds under $700k">`,async()=>{const n=$('#sn').value.trim();if(!n)throw Error('Give the search a name.');const f={q:S.q,filter:S.filter,type:S.type,sort:S.sort,beds:S.beds,min:S.min,max:S.max,radius:S.radius,fav:S.fav,near:S.near,mode:S.mode};const r=must(await sb.from('saved_searches').insert({user_id:me.id,name:n,filters:f}).select());D.saves.unshift(r[0]);toast('Search saved');render()},'Save')}
+function findNear(){if(!navigator.geolocation)return nearAddr();toast('Finding your location…');navigator.geolocation.getCurrentPosition(x=>{S.near={lat:x.coords.latitude,lng:x.coords.longitude,label:'you'};render()},()=>nearAddr(),{timeout:8000})}
+function nearAddr(){modal(`<h2>Listings near…</h2><p class="mu">Your device location isn’t available, so enter an address, area or postcode instead.</p><label for="na">Address or area</label><input id="na">`,async()=>{const q=$('#na').value.trim(),g=await geocode(q);if(!g)throw Error('Location not found.');S.near={lat:g[0],lng:g[1],label:q.slice(0,24)};render()},'Search')}
+function vProps(){const f=filt();
+const n=s=>s=='All'?D.props.length:D.props.filter(p=>p.status==s).length;
+return `<h1>${D.props.length} listings.</h1><p class="mu">${money(sum(D.props))} on the market · ${f.length} shown</p>${me.role=='buyer'?savedRow():''}<div class="chips">${['All','Active','Pending','Sold'].map(s=>`<button class="chip ${S.filter==s?'on':''}" data-c="${s}">${s} ${n(s)}</button>`).join('')}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${sel('type',[['','All types'],...TYPES.map(t=>[t,t])])}${sel('sort',[['new','Newest'],['lo','Price: low to high'],['hi','Price: high to low']])}${sel('fav',[['','All'],['1','Favorites']])}${sel('beds',[['','Any beds'],['1','1+ beds'],['2','2+ beds'],['3','3+ beds'],['4','4+ beds']])}<input class="sel" type="number" min="0" data-k="min" value="${esc(S.min)}" placeholder="Min $" style="width:110px" aria-label="Minimum price"><input class="sel" type="number" min="0" data-k="max" value="${esc(S.max)}" placeholder="Max $" style="width:110px" aria-label="Maximum price"><button class="btn" data-near>${S.near?'📍 Near '+esc(S.near.label)+' ✕':'📍 Near me'}</button>${S.near?sel('radius',[['5','Within 5 km'],['10','Within 10 km'],['25','Within 25 km'],['50','Within 50 km']]):''}${['grid','list','map'].map(m=>`<button class="chip ${S.mode==m?'on':''}" data-mode="${m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>${S.mode=='map'?`<div id="map"></div><p class="mu">${f.filter(p=>p.lat!=null).length} of ${f.length} listings have a map location.</p>`:`<div class="grid g3 ${S.mode=='list'?'list':''}" style="margin-top:16px${S.mode=='list'?';grid-template-columns:1fr':''}">${f.map(card).join('')||'<div class="card mu">No properties match your filters.</div>'}</div>`}`}
+
+function vLeads(){return `<div class="row" style="border:0"><div><h1>Leads</h1><p class="mu" style="margin:0">Drag cards between stages</p></div><button class="btn p" data-addlead>+ Add lead</button></div><div class="kan" style="margin-top:16px">${STAGES.map(s=>{const a=D.leads.filter(l=>l.stage==s);return `<div class="col" data-s="${s}"><b>${s}</b> <span class="mu">${a.length}</span>${a.map(l=>`<div class="lead" draggable="true" data-l="${l.id}"><b>${esc(l.name)}</b><div class="mu">${esc(l.property)}</div></div>`).join('')}</div>`}).join('')}</div>`}
+const vBook=()=>`<h1>Bookings</h1><p class="mu">Viewing requests</p><div class="card" style="margin-top:16px">${D.books.map(b=>bookRow(b,STAFF.includes(me.role))).join('')||empty('No viewing requests yet.')}</div>`;
+const invNo=t=>'INV-'+new Date(t.created_at).getFullYear()+'-'+String(t.id).padStart(5,'0');
+const vTx=()=>`<div class="row" style="border:0"><div><h1>Transactions</h1><p class="mu" style="margin:0">Closed revenue ${money(sum(D.tx.filter(t=>t.status=='Sold')))}</p></div>${['admin','manager'].includes(me.role)?'<button class="btn p" data-addtx>+ Record transaction</button>':''}</div><div class="card tbl" style="margin-top:16px"><table><thead><tr><th>Invoice</th><th>Property</th><th>Client</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${D.tx.map(t=>`<tr><td>${invNo(t)}</td><td>${esc(t.property)}</td><td>${esc(t.client)}</td><td>${money(t.amount)}</td><td><span class="badge s-${t.status}">${t.status}</span></td><td><button class="btn sm" data-inv="${t.id}">Invoice</button></td></tr>`).join('')||'<tr><td colspan="6" class="mu">No transactions yet.</td></tr>'}</tbody></table></div>`;
+function vAnalytics(){const st=['Active','Pending','Sold'].map(s=>[s,D.props.filter(p=>p.status==s).length]),ty=TYPES.map(t=>[t,sum(D.props.filter(p=>p.type==t))/1e6]),cl=D.leads.length?Math.round(D.leads.filter(l=>l.stage=='Closed').length/D.leads.length*100)+'%':'—';
+return `<h1>Analytics</h1><p class="mu">Live from your data</p>${kpis([['Portfolio value',money(sum(D.props))],['Average price',money(sum(D.props)/(D.props.length||1))],['Lead conversion',cl],['Closed revenue',money(sum(D.tx.filter(t=>t.status=='Sold')))]])}<div class="grid g2"><div class="card"><h2>Value by type ($M)</h2>${bars(ty)}</div><div class="card"><h2>Listings by status</h2><div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:10px">${donut(st)}<div>${st.map((s,i)=>`<div><span style="color:${cols[i]}">●</span> ${s[0]} ${s[1]}</div>`).join('')}</div></div></div></div>`}
+const byRole=r=>D.users.filter(u=>u.role==r);
+const vAgents=()=>`<div class="row" style="border:0"><div><h1>Agents</h1><p class="mu" style="margin:0">Team performance</p></div>${me.role=='admin'?'<button class="btn p" data-adduser="agent">+ Add agent</button>':''}</div><div class="grid g3" style="margin-top:16px">${byRole('agent').map((a,i)=>`<div class="card"><div class="av" style="background:${cols[i%6]}">${esc(a.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2)}</div><b>${esc(a.name)}</b><div class="mu">${esc(a.email)}</div><div class="row"><span>${D.props.filter(p=>p.agent_id==a.id).length} listings</span><span>${D.leads.filter(l=>l.agent_id==a.id).length} leads</span></div><a class="btn sm" href="mailto:${esc(a.email)}">Contact</a></div>`).join('')||empty('No agents yet. Promote a user in Admin.')}</div>`;
+const vOwners=()=>`<div class="row" style="border:0"><div><h1>Owners</h1><p class="mu" style="margin:0">Portfolios under management</p></div>${me.role=='admin'?'<button class="btn p" data-adduser="owner">+ Add owner</button>':''}</div><div class="card tbl" style="margin-top:16px"><table><thead><tr><th>Owner</th><th>Email</th><th>Properties</th><th>Value</th></tr></thead><tbody>${byRole('owner').map(o=>{const ps=D.props.filter(p=>p.owner_id==o.id);return `<tr><td>${esc(o.name)}</td><td>${esc(o.email)}</td><td>${ps.length}</td><td>${money(sum(ps))}</td></tr>`}).join('')||'<tr><td colspan="4" class="mu">No owners yet.</td></tr>'}</tbody></table></div>`;
+const vBuyers=()=>`<div class="row" style="border:0"><div><h1>Buyers</h1><p class="mu" style="margin:0">Registered buyers</p></div>${me.role=='admin'?'<button class="btn p" data-adduser="buyer">+ Add buyer</button>':''}</div><div class="card tbl" style="margin-top:16px"><table><thead><tr><th>Buyer</th><th>Email</th><th>Viewing requests</th><th>Joined</th></tr></thead><tbody>${byRole('buyer').map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.email)}</td><td>${D.books.filter(x=>x.buyer_id==b.id).length}</td><td>${new Date(b.created_at).toLocaleDateString()}</td></tr>`).join('')||'<tr><td colspan="4" class="mu">No buyers yet.</td></tr>'}</tbody></table></div>`;
+const vAdmin=()=>`<div class="row" style="border:0;flex-wrap:wrap"><div><h1>Admin</h1><p class="mu" style="margin:0">Buyers sign up themselves. Add agents and owners here, or change a role below.</p></div><div style="display:flex;gap:8px"><button class="btn p" data-adduser="agent">+ Add agent</button><button class="btn p" data-adduser="owner">+ Add owner</button><button class="btn p" data-adduser="manager">+ Add manager</button><button class="btn p" data-adduser="buyer">+ Add buyer</button></div></div>${kpis(ROLES.slice(0,4).map(r=>[r+'s',byRole(r).length]))}<div class="card tbl"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>${D.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td><select class="sel" data-ro="${u.id}" ${u.id==me.id?'disabled':''} aria-label="Role">${ROLES.map(r=>`<option ${r==u.role?'selected':''}>${r}</option>`).join('')}</select></td><td><span class="badge ${u.active?'s-Active':'s-Overdue'}">${u.active?'Active':'Disabled'}</span></td><td><button class="btn sm" data-ac="${u.id}" ${u.id==me.id?'disabled':''}>${u.active?'Deactivate':'Activate'}</button></td></tr>`).join('')}</tbody></table></div>`;
+const fmt=v=>new Date(v).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const toLocal=iso=>{const d=new Date(iso);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const wkStart=off=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return d};
+const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let H0=6,H1=22;const PX=48;
+const calHead=title=>`<div class="row" style="border:0;flex-wrap:wrap"><div><h1>Calendar</h1><p class="mu" style="margin:0">Approved viewings · ${title}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${['day','week','month'].map(m=>`<button class="chip ${S.calMode==m?'on':''}" data-calview="${m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}<label style="margin:0;font-weight:400"><input type="checkbox" style="width:auto" data-calmine ${S.calMine?'checked':''}> My listings only</label><button class="btn sm" data-cal="-1" aria-label="Previous">‹</button><button class="btn sm" data-cal="0">Today</button><button class="btn sm" data-cal="1" aria-label="Next">›</button></div></div>`;
+function dayView(sched,un){H0=Math.min(23,+S.h0||0);H1=Math.max(H0+1,+S.h1||24);const base=new Date();base.setHours(0,0,0,0);base.setDate(base.getDate()+(S.calDoff||0));const key=dayKey(base);
+const dayAll=sched.filter(b=>dayKey(new Date(b.starts_at))==key).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)),ev=dayAll.filter(b=>{const s=new Date(b.starts_at),m=s.getHours()*60+s.getMinutes();return m>=H0*60&&m<H1*60}),ends=[];
+const pos=ev.map(b=>{const s=new Date(b.starts_at).getTime(),e=s+(b.duration_min||30)*6e4;let c=ends.findIndex(x=>x<=s);if(c<0){c=ends.length;ends.push(0)}ends[c]=e;return c}),cols=Math.max(1,ends.length);
+const tf=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const hrs=[...Array(H1-H0)].map((_,i)=>`<div style="position:absolute;left:0;right:0;top:${i*PX}px;border-top:1px solid var(--bd);font-size:11px;color:var(--mu)"><span style="position:absolute;left:4px;top:2px">${String(H0+i).padStart(2,'0')}:00</span></div>`).join('');
+const blocks=ev.map((b,i)=>{const s=new Date(b.starts_at),dur=b.duration_min||30,top=Math.max(0,(s.getHours()*60+s.getMinutes()-H0*60)/60*PX),h=Math.max(PX/4,dur/60*PX);return `<div class="tev" data-ev="${b.id}" style="top:${top}px;height:${h}px;left:calc(56px + (100% - 62px) * ${pos[i]/cols});width:calc((100% - 62px) / ${cols} - 4px)"><b>${tf(s)}–${tf(new Date(s.getTime()+dur*6e4))}</b> ${esc(b.property)}<div class="mu">${esc(b.client_name)}</div><div class="rz" data-rz title="Drag to change the length"></div></div>`}).join('');
+return calHead(base.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0"><span class="mu">Show hours</span>${sel('h0',[...Array(24)].map((_,i)=>[i,String(i).padStart(2,'0')+':00']))}<span class="mu">to</span>${sel('h1',[...Array(24)].map((_,i)=>[i+1,String(i+1).padStart(2,'0')+':00']))}</div><p class="mu">Drag a viewing to move it, or drag its bottom edge to change its length (15-minute steps).</p><div class="card" style="padding:0;overflow:auto"><div class="tg" data-day="${key}" style="position:relative;height:${(H1-H0)*PX}px;min-width:320px">${hrs}${blocks}</div></div>${dayAll.length?(dayAll.length>ev.length?`<p class="mu">${dayAll.length-ev.length} viewing(s) are outside the hours shown.</p>`:''):'<p class="mu">No approved viewings on this day.</p>'}${un.length?`<div class="card" style="margin-top:16px"><h2>Approved, no date set</h2>${un.map(b=>bookRow(b,false)).join('')}</div>`:''}`}
+function vCal(){const mine=b=>!S.calMine||(D.props.find(p=>p.id==b.property_id)||{}).agent_id==me.id,ok=D.books.filter(b=>b.status=='Active'&&mine(b)),sched=ok.filter(b=>b.starts_at),un=ok.filter(b=>!b.starts_at),today=dayKey(new Date()),month=S.calMode=='month';
+const evs=d=>sched.filter(b=>dayKey(new Date(b.starts_at))==dayKey(d)).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+const tm=b=>new Date(b.starts_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+let days,title,cell;if(S.calMode=='day')return dayView(sched,un);
+if(month){const f=new Date();f.setDate(1);f.setHours(0,0,0,0);f.setMonth(f.getMonth()+(S.calMoff||0));const lead=(f.getDay()+6)%7,dim=new Date(f.getFullYear(),f.getMonth()+1,0).getDate(),n=Math.ceil((lead+dim)/7)*7;
+days=[...Array(n)].map((_,i)=>new Date(f.getFullYear(),f.getMonth(),1-lead+i));title=f.toLocaleDateString([],{month:'long',year:'numeric'});
+cell=d=>{const e=evs(d);return `<div class="day ${dayKey(d)==today?'today':''} ${d.getMonth()!=f.getMonth()?'dim':''}" data-day="${dayKey(d)}"><b data-godate="${dayKey(d)}" style="cursor:pointer" title="Open day view">${d.getDate()}</b>${e.slice(0,3).map(b=>`<div class="ev" draggable="true" data-ev="${b.id}" title="${esc(b.property)} · ${esc(b.client_name)}">${tm(b)} ${esc(b.property)}</div>`).join('')}${e.length>3?`<div class="mu" style="font-size:11px">+${e.length-3} more</div>`:''}</div>`}}
+else{const st=wkStart(S.calOff||0);days=[...Array(7)].map((_,i)=>{const d=new Date(st);d.setDate(st.getDate()+i);return d});title='Week of '+st.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'});
+cell=d=>`<div class="day ${dayKey(d)==today?'today':''}" data-day="${dayKey(d)}" style="min-height:240px"><b data-godate="${dayKey(d)}" style="cursor:pointer" title="Open day view">${d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})}</b>${evs(d).map(b=>`<div class="lead" draggable="true" data-ev="${b.id}" style="white-space:normal"><b>${tm(b)}</b> ${esc(b.property)}<div class="mu">${esc(b.client_name)}</div></div>`).join('')}</div>`}
+return calHead(title)+`<div class="mgrid">${month?['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="mu" style="text-align:center">${x}</div>`).join(''):''}${days.map(cell).join('')}</div>${un.length?`<div class="card" style="margin-top:16px"><h2>Approved, no date set</h2>${un.map(b=>bookRow(b,false)).join('')}</div>`:''}`}
+function vWeekly(){const o=+S.wk||0,s=wkStart(-o),e=new Date(s);e.setDate(e.getDate()+7);const inw=x=>{const d=new Date(x);return d>=s&&d<e},pr=D.props,c=st=>pr.filter(p=>p.status==st).length;
+const wl=a=>{const z=new Date(a);z.setDate(z.getDate()+6);return a.toLocaleDateString([],{day:'numeric',month:'short'})+' – '+z.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})};
+const reqs=D.books.filter(b=>inw(b.created_at)),view=D.books.filter(b=>b.status=='Active'&&b.starts_at&&inw(b.starts_at)).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)),txs=D.tx.filter(t=>inw(t.created_at));
+const list=(a,f,m)=>a.length?a.map(f).join(''):empty(m);
+const rows=[...Array(12)].map((_,i)=>{const a=wkStart(-i),z=new Date(a);z.setDate(z.getDate()+7);const f=x=>{const d=new Date(x);return d>=a&&d<z},tx=D.tx.filter(t=>f(t.created_at));return `<tr data-wk="${i}" style="cursor:pointer;${i==o?'font-weight:700':''}"><td>${i==0?'This week':i==1?'Last week':wl(a)}</td><td>${D.books.filter(b=>f(b.created_at)).length}</td><td>${D.books.filter(b=>b.status=='Active'&&b.starts_at&&f(b.starts_at)).length}</td><td>${tx.length}</td><td>${money(sum(tx.filter(t=>t.status=='Sold')))}</td></tr>`}).join('');
+return `<h1>Weekly report</h1><p class="mu">${wl(s)} · your portfolio figures reflect today</p>${kpis([['Properties',pr.length],['Active / Pending / Sold',c('Active')+' / '+c('Pending')+' / '+c('Sold')],['Portfolio value',money(sum(pr))],['Requests this week',reqs.length]])}<div class="grid g2"><div class="card"><h2>Viewing requests (${reqs.length})</h2>${list(reqs,b=>`<div class="row"><div><b>${esc(b.property)}</b><div class="mu">${esc(b.client_name)}</div></div><span class="badge s-${b.status}">${b.status=='Active'?'Approved':b.status}</span></div>`,'No requests this week.')}</div><div class="card"><h2>Approved viewings (${view.length})</h2>${list(view,b=>`<div class="row"><div><b>${esc(b.property)}</b><div class="mu">${esc(b.client_name)}</div></div><span class="mu">${fmt(b.starts_at)}</span></div>`,'No viewings this week.')}</div></div><div class="card" style="margin-top:16px"><h2>Transactions (${txs.length})</h2>${list(txs,t=>`<div class="row"><span>${esc(t.property)}</span><span>${money(t.amount)}</span><span class="badge s-${t.status}">${t.status}</span></div>`,'No transactions this week.')}</div><div class="card tbl" style="margin-top:16px"><h2>Past weeks</h2><p class="mu" style="margin:0 0 8px">Click a week to open it.</p><table><thead><tr><th>Week</th><th>Requests</th><th>Viewings</th><th>Transactions</th><th>Closed revenue</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+const VIEWS={dashboard:vDash,calendar:vCal,weekly:vWeekly,properties:vProps,leads:vLeads,bookings:vBook,transactions:vTx,analytics:vAnalytics,agents:vAgents,owners:vOwners,buyers:vBuyers,admin:vAdmin};
+let MAP=null;
+function drawMap(){const el=$('#map');if(!el)return;if(!window.L){toast('Map library failed to load. Check your connection.');return}
+MAP=L.map(el).setView([40.73,-73.95],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(MAP);
+const CL=L.markerClusterGroup?L.markerClusterGroup({maxClusterRadius:50}).addTo(MAP):MAP;const b=[];filt().filter(p=>p.lat!=null&&p.lng!=null).forEach(p=>{L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="pin">${short(p.price)}</div>`,iconSize:[0,0]})}).addTo(CL).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.location)}<br>${money(p.price)}<br><a href="#" data-open="${p.id}">View details</a>`);b.push([p.lat,p.lng])});
+if(S.near){L.circle([S.near.lat,S.near.lng],{radius:+S.radius*1000,color:'#0FA597',fillOpacity:.06}).addTo(MAP);L.circleMarker([S.near.lat,S.near.lng],{radius:7,color:'#fff',weight:2,fillColor:'#3B82F6',fillOpacity:1}).addTo(MAP).bindTooltip('Search centre');b.push([S.near.lat,S.near.lng])}
+if(b.length)MAP.fitBounds(b,{padding:[40,40],maxZoom:14})}
+function render(){if(!me)return;if(MAP){MAP.remove();MAP=null}$$('.nav').forEach(n=>n.classList.toggle('on',n.dataset.v==S.view));$('#content').innerHTML=VIEWS[S.view]();if(S.view=='properties'&&S.mode=='map')drawMap()}
+function route(){if(!me){document.body.classList.add('out');applyTheme(loginTheme());return}document.body.classList.remove('out');const ok=ACCESS[me.role],h=location.hash.slice(1);S.view=ok.includes(h)?h:ok[0];if(h!=S.view)location.hash=S.view;render()}
+
+// ---------- actions ----------
+async function toggleFav(id){const has=D.favs.has(id),r=has?await sb.from('favorites').delete().eq('user_id',me.id).eq('property_id',id):await sb.from('favorites').insert({user_id:me.id,property_id:id});if(r.error)return toast(r.error.message);has?D.favs.delete(id):D.favs.add(id);render()}
+function gallery(p){const a=imgs(p);if(!a.length)return '';return `<div class="gal"><img class="main" id="gm" src="${esc(a[0])}" alt="${esc(p.name)}">${a.length>1?`<div class="thumbs">${a.map((u,i)=>`<img src="${esc(u)}" alt="Photo ${i+1}" class="${i?'':'on'}" data-th="${esc(u)}">`).join('')}</div>`:''}</div>`}
+function detail(id){const p=D.props.find(x=>x.id==id),staff=STAFF.includes(me.role),buyer=me.role=='buyer';
+modal(`<h2>${esc(p.name)}</h2>${gallery(p)}<p class="mu">${esc(p.location)} · ${esc(p.type)}</p>${p.agent_name?`<p class="mu">Agent: ${esc(p.agent_name)}</p>`:''}${staff&&p.owner_id?`<p class="mu">Owner: ${esc((D.users.find(u=>u.id==p.owner_id)||{}).name||'Unknown')}</p>`:''}<div class="price" style="font-size:24px">${money(p.price)}</div><p>${p.beds} bedrooms · ${p.baths} bathrooms · <span class="badge s-${p.status}">${p.status}</span></p>${staff?'<details><summary class="mu" style="cursor:pointer">Ownership history</summary><div id="oh" class="mu">Loading…</div></details>':''}${buyer?'<label for="slot">Preferred viewing date and time</label><input id="slot" type="datetime-local">':''}`,
+buyer?async()=>{const v=$('#slot').value;if(!v)throw Error('Choose a preferred date and time.');if(new Date(v)<new Date())throw Error('Choose a future time.');const s=fmt(v);const r=must(await sb.from('bookings').insert({client_name:me.name,property:p.name,property_id:p.id,slot:s,starts_at:new Date(v).toISOString(),buyer_id:me.id}).select());D.books.unshift(r[0]);toast('Viewing requested');render()}:null,'Request viewing');
+if(staff)loadHist(id);
+if(staff||me.role=='owner'){$('#cl').insertAdjacentHTML('beforebegin',(staff?'<button class="btn" id="del" type="button">Delete</button>':'')+'<button class="btn p" id="ed" type="button">Edit</button>');
+$('#ed').onclick=()=>listingForm(p);
+if(staff)$('#del').onclick=async()=>{if(!confirm('Delete this listing?'))return;const r=await sb.from('properties').delete().eq('id',id);if(r.error)return toast(r.error.message);rmImgs(imgs(p));D.props=D.props.filter(x=>x.id!=id);$('#dlg').close();toast('Listing deleted');render()}}}
+function rmImgs(urls){const paths=urls.map(u=>decodeURIComponent((u.split('/property-images/')[1]||'').split('?')[0])).filter(Boolean);if(paths.length)sb.storage.from('property-images').remove(paths)}
+async function geocode(q){if(!q)return null;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();return j[0]?[+j[0].lat,+j[0].lon]:null}catch(e){return null}}
+let EI=[],EDEL=[];
+const pgHtml=()=>EI.map((u,i)=>`<div class="ph"><img src="${esc(u)}" alt="Photo ${i+1}"><button class="x" type="button" data-rmimg="${i}" aria-label="Remove photo">×</button>${i?`<button class="cv" type="button" data-cover="${i}">Make cover</button>`:'<span class="cv">Cover</span>'}</div>`).join('');
+function listingForm(p){const e=!!p,owners=byRole('owner'),agents=byRole('agent');EI=e?[...imgs(p)]:[];EDEL=[];
+modal(`<h2>${e?'Edit listing':'New listing'}</h2><label for="nn">Name</label><input id="nn" value="${esc(p?.name)}"><label for="nl">Location (address or area, used for the map)</label><input id="nl" value="${esc(p?.location)}"><label for="nt">Type</label><select id="nt">${TYPES.map(t=>`<option ${p?.type==t?'selected':''}>${t}</option>`).join('')}</select><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><div><label for="np">Price (USD)</label><input id="np" type="number" min="0" value="${p?.price??''}"></div><div><label for="nb">Beds</label><input id="nb" type="number" min="0" value="${p?.beds??2}"></div><div><label for="nba">Baths</label><input id="nba" type="number" min="0" value="${p?.baths??1}"></div></div>${e&&me.role!='owner'?`<label for="ns">Status</label><select id="ns">${['Active','Pending','Sold'].map(s=>`<option ${p.status==s?'selected':''}>${s}</option>`).join('')}</select>`:''}${owners.length?`<label for="no">Owner</label><select id="no"><option value="">None</option>${owners.map(o=>`<option value="${o.id}" ${p?.owner_id==o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`:''}${agents.length&&['admin','manager'].includes(me.role)?`<label for="na">Agent</label><select id="na"><option value="">None</option>${agents.map(a=>`<option value="${a.id}" ${p?.agent_id==a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select>`:''}<label>Photos (up to 8, 5 MB each; first is the cover)</label><div class="thumbs" id="pg">${pgHtml()}</div><input id="ni" type="file" accept="image/*" multiple style="margin-top:8px">`,
+async()=>{const n=$('#nn').value.trim(),pr=+$('#np').value;if(!n||!pr)throw Error('Name and price are required.');
+const files=[...$('#ni').files];if(EI.length+files.length>8)throw Error('Maximum 8 photos per listing.');const big=files.find(f=>f.size>5e6);if(big)throw Error(big.name+' is over 5 MB.');
+const up=[];for(const f of files){const path=`${me.id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}-${f.name.replace(/[^\w.-]/g,'_')}`;const u=await sb.storage.from('property-images').upload(path,f);if(u.error)throw u.error;up.push(sb.storage.from('property-images').getPublicUrl(path).data.publicUrl)}
+const all=[...EI,...up],loc=$('#nl').value.trim(),row={name:n,location:loc,type:$('#nt').value,price:pr,beds:+$('#nb').value||0,baths:+$('#nba').value||0,images:all,image_url:all[0]||null};
+if($('#no'))row.owner_id=$('#no').value||null;if($('#na'))row.agent_id=$('#na').value||null;let msg=e?'Listing updated':'Listing added';
+if(!e||loc!=p.location||p.lat==null){const g=await geocode(loc);row.lat=g?g[0]:null;row.lng=g?g[1]:null;if(loc&&!g)msg+=' (location not found on the map)'}
+if(e){if($('#ns'))row.status=$('#ns').value;const r=must(await sb.from('properties').update(row).eq('id',p.id).select());Object.assign(p,r[0]);rmImgs(EDEL)}
+else{row.agent_id=me.role=='agent'?me.id:(row.agent_id||null);const r=must(await sb.from('properties').insert(row).select());D.props.unshift(r[0]);S.view='properties';location.hash='properties'}
+toast(msg);render()},e?'Save changes':'Add listing')}
+const addListing=()=>listingForm(null);
+function invoiceHtml(t){const p=D.props.find(x=>x.name==t.property)||{},own=D.users.find(u=>u.id==t.owner_id),d=new Date(t.created_at),due=new Date(d);due.setDate(due.getDate()+14);
+const tax=+(Number(t.amount)*COMPANY.taxRate/100).toFixed(2),total=Number(t.amount)+tax,stamp=t.status=='Sold'?'PAID':t.status=='Pending'?'PENDING':'DUE';
+const f=x=>x.toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'}),m=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(invNo(t))}</title><style>
+*{box-sizing:border-box}body{font:14px/1.5 "Plus Jakarta Sans","DM Sans",Arial,sans-serif;color:#111827;margin:0;padding:32px;background:#f3f4f6}
+.sheet{max-width:780px;margin:0 auto;background:#fff;padding:44px;border-radius:12px;box-shadow:0 4px 24px rgba(16,24,40,.08)}
+.top{display:flex;justify-content:space-between;gap:24px;border-bottom:3px solid #0FA597;padding-bottom:20px}
+h1{margin:0;font-size:30px;letter-spacing:1px;color:#0FA597}.co{font-size:22px;font-weight:800}.mu{color:#4B5563}
+.meta{text-align:right}.stamp{display:inline-block;margin-top:8px;border:2px solid #0FA597;color:#0FA597;font-weight:800;padding:2px 12px;border-radius:6px;letter-spacing:2px}
+.cols{display:flex;gap:32px;margin:26px 0}.cols>div{flex:1}.lbl{font-size:11px;font-weight:700;letter-spacing:1px;color:#6B7280;text-transform:uppercase;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;margin-top:8px}th{background:#F3F4F6;text-align:left;padding:10px;font-size:12px}td{padding:12px 10px;border-bottom:1px solid #E5E7EB}
+.r{text-align:right}.tot td{border:0;padding:6px 10px}.grand td{font-size:18px;font-weight:800;border-top:2px solid #111827;padding-top:12px}
+.foot{margin-top:30px;color:#4B5563;font-size:12px}.bar{max-width:780px;margin:0 auto 16px;text-align:right}
+button{font:inherit;font-weight:700;background:#0FA597;color:#fff;border:0;border-radius:999px;padding:9px 20px;cursor:pointer}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border-radius:0;padding:0}.bar{display:none}}
+</style></head><body><div class="bar"><button onclick="window.print()">Print / Save as PDF</button></div><div class="sheet">
+<div class="top"><div><div class="co">${esc(COMPANY.name)}</div><div class="mu">${esc(COMPANY.address)}<br>${esc(COMPANY.email)}${COMPANY.phone?' · '+esc(COMPANY.phone):''}${COMPANY.taxId?'<br>Tax ID: '+esc(COMPANY.taxId):''}</div></div>
+<div class="meta"><h1>INVOICE</h1><div><b>${esc(invNo(t))}</b></div><div class="mu">Date: ${f(d)}<br>Due: ${f(due)}</div><div class="stamp">${stamp}</div></div></div>
+<div class="cols"><div><div class="lbl">Billed to</div><b>${esc(t.client)}</b></div><div><div class="lbl">Property</div><b>${esc(t.property)}</b>${p.location?'<br><span class="mu">'+esc(p.location)+'</span>':''}</div><div><div class="lbl">Handled by</div>${p.agent_name?'Agent: '+esc(p.agent_name)+'<br>':''}${own?'Owner: '+esc(own.name):''}${!p.agent_name&&!own?'<span class="mu">—</span>':''}</div></div>
+<table><thead><tr><th>Description</th><th class="r">Amount</th></tr></thead><tbody><tr><td>Property transaction: ${esc(t.property)}${p.type?' ('+esc(p.type)+')':''}</td><td class="r">${m(t.amount)}</td></tr></tbody></table>
+<table class="tot" style="width:55%;margin-left:auto"><tr><td>Subtotal</td><td class="r">${m(t.amount)}</td></tr>${COMPANY.taxRate>0?`<tr><td>Tax (${COMPANY.taxRate}%)</td><td class="r">${m(tax)}</td></tr>`:''}<tr class="grand"><td>Total</td><td class="r">${m(total)}</td></tr></table>
+<div class="foot"><b>Terms:</b> ${esc(COMPANY.terms)}<br>Thank you for your business.</div></div>
+<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),400))<\/script></body></html>`}
+function showInvoice(id){const t=D.tx.find(x=>x.id==id);if(!t)return;const w=window.open('','_blank');if(!w){toast('Allow pop-ups for this page to print invoices.');return}w.document.write(invoiceHtml(t));w.document.close()}
+function addTx(){modal(`<h2>Record transaction</h2><label for="tp">Property</label><select id="tp">${D.props.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><label for="tc">Client</label><input id="tc"><label for="ta">Amount (USD, blank = listing price)</label><input id="ta" type="number" min="0"><label for="ts">Status</label><select id="ts"><option>Pending</option><option>Sold</option></select>`,async()=>{
+const p=D.props.find(x=>x.id==$('#tp').value),c=$('#tc').value.trim(),s=$('#ts').value;if(!p||!c)throw Error('Choose a property and enter the client name.');const a=+$('#ta').value||p.price;
+const r=must(await sb.from('transactions').insert({property:p.name,client:c,amount:a,status:s,owner_id:p.owner_id}).select());D.tx.unshift(r[0]);
+if(s=='Sold'&&p.status!='Sold'){const u=await sb.from('properties').update({status:'Sold'}).eq('id',p.id);if(!u.error)p.status='Sold'}
+toast('Transaction recorded. Click Invoice to print it.');render()},'Record')}
+const genPw=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';return [...crypto.getRandomValues(new Uint32Array(10))].map(x=>a[x%a.length]).join('')};
+function addUser(role){modal(`<h2>Add ${role}</h2><label for="au">Full name</label><input id="au"><label for="ae">Email</label><input id="ae" type="email"><label for="ap">Temporary password</label><input id="ap" value="${genPw()}"><p class="mu">They can sign in straight away. You will see the details to share once the account is created.</p>`,async()=>{
+const name=$('#au').value.trim(),email=$('#ae').value.trim().toLowerCase(),password=$('#ap').value;if(!name||!email||password.length<8)throw Error('Enter a name, an email and a password of 8+ characters.');
+const r=await sb.functions.invoke('admin-create-user',{body:{name,email,password,role}});
+if(r.error){let m=r.error.message;try{m=(await r.error.context.json()).error||m}catch(e){}throw Error(m)}
+D.users.push(r.data.profile);toast(role+' account created');render();
+setTimeout(()=>modal(`<h2>${esc(name)} is ready</h2><p>Share these login details:</p><p><b>Email:</b> ${esc(email)}<br><b>Password:</b> ${esc(password)}</p><p class="mu">Ask them to keep the password private.</p>`,null),50)},'Create account')}
+async function loadHist(id){const r=await sb.from('property_owner_history').select('*').eq('property_id',id).order('changed_at',{ascending:false}),el=$('#oh');if(!el)return;
+el.innerHTML=r.error?'History unavailable (run migration-8.sql).':(r.data.length?r.data.map(h=>`<div class="row" style="padding:6px 0"><span>${esc(h.old_owner_name||'No owner')} → ${esc(h.new_owner_name||'No owner')}</span><span>${new Date(h.changed_at).toLocaleString()}${h.changed_by_name?' · '+esc(h.changed_by_name):''}</span></div>`).join(''):'No ownership changes recorded.')}
+const THEMES={aurora:['Aurora','radial-gradient(circle at 12% 18%,#a7f3d0,transparent 45%),radial-gradient(circle at 88% 8%,#bae6fd,transparent 42%),radial-gradient(circle at 70% 95%,#ddd6fe,transparent 48%)'],
+sunset:['Sunset','radial-gradient(circle at 10% 10%,#fed7aa,transparent 45%),radial-gradient(circle at 90% 25%,#fbcfe8,transparent 45%),radial-gradient(circle at 55% 100%,#fde68a,transparent 50%)'],
+ocean:['Ocean','radial-gradient(circle at 0% 0%,#bfdbfe,transparent 50%),radial-gradient(circle at 100% 40%,#a5f3fc,transparent 45%),radial-gradient(circle at 30% 100%,#c7d2fe,transparent 50%)'],
+forest:['Forest','radial-gradient(circle at 20% 0%,#bbf7d0,transparent 50%),radial-gradient(circle at 100% 60%,#d9f99d,transparent 45%),radial-gradient(circle at 0% 100%,#a7f3d0,transparent 45%)'],
+lavender:['Lavender','radial-gradient(circle at 15% 15%,#e9d5ff,transparent 48%),radial-gradient(circle at 90% 30%,#fbcfe8,transparent 45%),radial-gradient(circle at 50% 100%,#c7d2fe,transparent 50%)'],
+rose:['Rose','radial-gradient(circle at 10% 20%,#fecdd3,transparent 48%),radial-gradient(circle at 95% 10%,#fed7aa,transparent 42%),radial-gradient(circle at 60% 100%,#f5d0fe,transparent 50%)'],
+sand:['Sand','radial-gradient(circle at 10% 10%,#fde68a,transparent 45%),radial-gradient(circle at 90% 50%,#fed7aa,transparent 45%),radial-gradient(circle at 20% 100%,#e7e5e4,transparent 55%)'],
+mint:['Mint','radial-gradient(circle at 80% 0%,#99f6e4,transparent 48%),radial-gradient(circle at 0% 50%,#bae6fd,transparent 45%),radial-gradient(circle at 70% 100%,#bbf7d0,transparent 50%)']};
+const ROLE_THEME={admin:'aurora',manager:'ocean',agent:'sunset',owner:'forest',buyer:'lavender'};
+function applyTheme(id){document.body.style.setProperty('--bgimg',(THEMES[id]||THEMES.aurora)[1])}
+const loginTheme=()=>{try{return localStorage.getItem('pms_login_theme')||'aurora'}catch(e){return 'aurora'}};
+applyTheme(loginTheme());
+$('#lth').innerHTML=Object.entries(THEMES).map(([k,v])=>`<button type="button" data-lth="${k}" title="${v[0]}" aria-label="Preview ${v[0]} background" style="width:46px;height:34px;border-radius:8px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer;background-color:#fff;background-image:${v[1]}"></button>`).join('');
+$('#lth').addEventListener('click',e=>{const b=e.target.closest('[data-lth]');if(!b)return;try{localStorage.setItem('pms_login_theme',b.dataset.lth)}catch(x){}applyTheme(b.dataset.lth)});
+$('#bg').onclick=()=>modal(`<h2>Choose a background</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px">${Object.entries(THEMES).map(([k,v])=>`<button type="button" class="btn" data-th2="${k}" style="height:80px;background-image:${v[1]};background-color:#fff;color:#111827;font-weight:600">${v[0]}${(me.theme||ROLE_THEME[me.role])==k?' ✓':''}</button>`).join('')}</div>`,null);
+$('#dlg').addEventListener('click',async e=>{const b=e.target.closest('[data-th2]');if(!b)return;const id=b.dataset.th2;applyTheme(id);me.theme=id;const r=await sb.from('profiles').update({theme:id}).eq('id',me.id);toast(r.error?'Applied on this device only (run migration-8.sql to save it)':'Background saved');$('#dlg').close()});
+$('#dlg').addEventListener('click',e=>{const t=e.target.closest('[data-th]');if(t){$('#gm').src=t.dataset.th;$$('[data-th]').forEach(x=>x.classList.toggle('on',x==t))}
+const r=e.target.closest('[data-rmimg]');if(r){EDEL.push(EI.splice(+r.dataset.rmimg,1)[0]);$('#pg').innerHTML=pgHtml()}
+const c=e.target.closest('[data-cover]');if(c){EI.unshift(...EI.splice(+c.dataset.cover,1));$('#pg').innerHTML=pgHtml()}});
+function addLead(){modal(`<h2>Add lead</h2><label for="ln2">Name</label><input id="ln2"><label for="lpr">Property</label><input id="lpr">`,async()=>{const n=$('#ln2').value.trim();if(!n)throw Error('Name is required.');const r=must(await sb.from('leads').insert({name:n,property:$('#lpr').value.trim(),agent_id:me.role=='agent'?me.id:null}).select());D.leads.push(r[0]);toast('Lead added');render()},'Add lead')}
+async function setBooking(id,patch,msg){const r=await sb.from('bookings').update(patch).eq('id',id);if(r.error)return toast(r.error.message);Object.assign(D.books.find(b=>b.id==id),patch);toast(msg);render()}
+function propose(id){const b=D.books.find(x=>x.id==id);modal(`<h2>Propose new time</h2><p class="mu">${esc(b.client_name)} · ${esc(b.property)}</p><label for="nt2">New date and time</label><input id="nt2" type="datetime-local" value="${b.starts_at?toLocal(b.starts_at):''}">`,async()=>{const v=$('#nt2').value;if(!v)throw Error('Choose a date and time.');await setBooking(id,{slot:fmt(v),starts_at:new Date(v).toISOString(),status:'Pending'},'New time proposed')},'Send')}
+
+$('#content').addEventListener('click',async e=>{const t=e.target,g=s=>t.closest(s);
+if(g('[data-f]'))return toggleFav(+g('[data-f]').dataset.f);
+if(g('[data-ap]'))return setBooking(+g('[data-ap]').dataset.ap,{status:'Active'},'Viewing approved');
+if(g('[data-re]'))return propose(+g('[data-re]').dataset.re);
+if(g('[data-c]')){S.filter=g('[data-c]').dataset.c;return render()}
+if(g('[data-godate]')){const k=g('[data-godate]').dataset.godate.split('-').map(Number),z=new Date();z.setHours(0,0,0,0);S.calDoff=Math.round((new Date(k[0],k[1]-1,k[2])-z)/864e5);S.calMode='day';return render()}
+if(g('[data-calview]')){S.calMode=g('[data-calview]').dataset.calview;return render()}
+if(g('[data-cal]')){const v=+g('[data-cal]').dataset.cal,k=S.calMode=='month'?'calMoff':S.calMode=='day'?'calDoff':'calOff';S[k]=v==0?0:(S[k]||0)+v;return render()}
+if(g('[data-adduser]'))return addUser(g('[data-adduser]').dataset.adduser);
+if(g('[data-wk]')){S.wk=+g('[data-wk]').dataset.wk;return render()}
+if(g('[data-inv]'))return showInvoice(+g('[data-inv]').dataset.inv);
+if(g('[data-addtx]'))return addTx();
+if(g('[data-savess]'))return saveSearch();
+if(g('[data-apply]')){const s=D.saves.find(x=>x.id==g('[data-apply]').dataset.apply);if(s){Object.assign(S,{q:'',filter:'All',type:'',sort:'new',beds:'',min:'',max:'',fav:'',near:null,radius:'25'},s.filters);$('#gs').value=S.q||''}return render()}
+if(g('[data-alert]')){const s=D.saves.find(x=>x.id==g('[data-alert]').dataset.alert),v=s.alerts===false,r=await sb.from('saved_searches').update({alerts:v}).eq('id',s.id);if(r.error)return toast(r.error.message);s.alerts=v;toast(v?'Alerts on':'Alerts off');return render()}
+if(g('[data-delss]')){const id=+g('[data-delss]').dataset.delss,r=await sb.from('saved_searches').delete().eq('id',id);if(r.error)return toast(r.error.message);D.saves=D.saves.filter(x=>x.id!=id);toast('Saved search removed');return render()}
+if(g('[data-near]')){if(S.near){S.near=null;return render()}return findNear()}
+if(g('[data-mode]')){S.mode=g('[data-mode]').dataset.mode;return render()}
+if(g('[data-open]')){e.preventDefault();return detail(+g('[data-open]').dataset.open)}
+if(g('[data-addlead]'))return addLead();
+if(g('[data-ac]')){const u=D.users.find(x=>x.id==g('[data-ac]').dataset.ac),r=await sb.from('profiles').update({active:!u.active}).eq('id',u.id);if(r.error)return toast(r.error.message);u.active=!u.active;toast(u.active?'User activated':'User deactivated');return render()}
+if(g('.pc'))detail(+g('.pc').dataset.id)});
+$('#content').addEventListener('change',async e=>{const t=e.target;if(t.dataset.k){S[t.dataset.k]=t.value;render()}
+if('calmine' in t.dataset){S.calMine=t.checked;render()}
+if(['h0','h1'].includes(t.dataset.k)){try{localStorage.setItem('pms_hours',JSON.stringify([+S.h0,+S.h1]))}catch(e){}}
+if(t.dataset.ro){const u=D.users.find(x=>x.id==t.dataset.ro),r=await sb.from('profiles').update({role:t.value}).eq('id',u.id);if(r.error){toast(r.error.message);return render()}u.role=t.value;toast('Role updated');render()}});
+$('#content').addEventListener('dragstart',e=>{const l=e.target.closest('[data-l]');if(l)e.dataTransfer.setData('t',l.dataset.l)});
+$('#content').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c){e.preventDefault();c.classList.add('over')}});
+$('#content').addEventListener('dragleave',e=>{const c=e.target.closest('.col');if(c)c.classList.remove('over')});
+$('#content').addEventListener('drop',async e=>{const c=e.target.closest('.col');if(!c)return;e.preventDefault();const l=D.leads.find(x=>x.id==e.dataTransfer.getData('t'));if(!l||l.stage==c.dataset.s)return render();const old=l.stage;l.stage=c.dataset.s;render();const r=await sb.from('leads').update({stage:l.stage}).eq('id',l.id);if(r.error){l.stage=old;render();toast(r.error.message)}else toast(l.name+' → '+l.stage)});
+$('#addBtn').onclick=addListing;
+let lastNote=null;
+async function loadNotes(){if(!me)return;const r=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(30);if(r.error)return;D.notes=r.data;drawBell();
+const top=r.data[0]?.id;if(lastNote!==null&&top&&top!==lastNote){toast('New: '+r.data[0].title);try{await loadAll()}catch(e){}render()}lastNote=top||0}
+function drawBell(){const n=(D.notes||[]).filter(x=>!x.read).length,b=$('#bc');b.textContent=n;b.style.display=n?'inline-block':'none';if($('#np').style.display=='block')drawPanel()}
+function drawPanel(){$('#np').innerHTML=`<div class="row" style="padding-top:0"><b>Notifications</b><button class="btn sm" data-readall>Mark all read</button></div>`+((D.notes||[]).map(n=>`<div class="row" style="cursor:pointer;align-items:flex-start" data-note="${n.id}" tabindex="0" role="button"><div><b>${n.read?'':'● '}${esc(n.title)}</b><div class="mu">${esc(n.body)}</div><div class="mu" style="font-size:11px">${new Date(n.created_at).toLocaleString()}</div></div></div>`).join('')||'<p class="mu">Nothing yet.</p>')}
+$('#bell').onclick=()=>{const p=$('#np'),open=p.style.display=='block';p.style.display=open?'none':'block';if(!open)drawPanel()};
+document.addEventListener('click',e=>{if(!e.composedPath().some(x=>x.id=='np'||x.id=='bell'))$('#np').style.display='none'});
+$('#np').addEventListener('click',async e=>{const ra=e.target.closest('[data-readall]');
+if(ra){const r=await sb.from('notifications').update({read:true}).eq('user_id',me.id).eq('read',false);if(!r.error){D.notes.forEach(n=>n.read=true);drawBell()}return}
+const it=e.target.closest('[data-note]');if(!it)return;const n=D.notes.find(x=>x.id==it.dataset.note);if(!n)return;
+if(!n.read){const r=await sb.from('notifications').update({read:true}).eq('id',n.id);if(!r.error){n.read=true;drawBell()}}
+$('#np').style.display='none';if(n.link&&ACCESS[me.role].includes(n.link))location.hash=n.link});
+setInterval(loadNotes,120000);addEventListener('focus',loadNotes);
+$('#content').addEventListener('dragstart',e=>{const v=e.target.closest('[data-ev]');if(v){e.dataTransfer.setData('ev',v.dataset.ev);e.dataTransfer.effectAllowed='move'}});
+$('#content').addEventListener('dragover',e=>{const d=e.target.closest('.day');if(d){e.preventDefault();d.classList.add('over')}});
+$('#content').addEventListener('dragleave',e=>{const d=e.target.closest('.day');if(d)d.classList.remove('over')});
+$('#content').addEventListener('drop',async e=>{const d=e.target.closest('.day'),id=e.dataTransfer.getData('ev');if(!d||!id)return;e.preventDefault();d.classList.remove('over');
+const b=D.books.find(x=>x.id==id);if(!b||!b.starts_at||dayKey(new Date(b.starts_at))==d.dataset.day)return render();
+const [y,m,dd]=d.dataset.day.split('-').map(Number),n=new Date(b.starts_at);n.setFullYear(y,m-1,dd);
+if(n<new Date()){toast('Pick a future date.');return}
+if(!confirm(`Move ${b.property} (${b.client_name}) to ${fmt(n)}? The buyer will be notified.`))return;
+await setBooking(b.id,{slot:fmt(n),starts_at:n.toISOString()},'Viewing rescheduled')});
+let DRAG=null;
+$('#content').addEventListener('pointerdown',e=>{const el=e.target.closest('.tev');if(!el)return;const b=D.books.find(x=>x.id==el.dataset.ev);if(!b)return;DRAG={b,el,mode:e.target.closest('[data-rz]')?'resize':'move',y0:e.clientY,top0:parseFloat(el.style.top),h0:parseFloat(el.style.height)};el.setPointerCapture(e.pointerId);e.preventDefault()});
+$('#content').addEventListener('pointermove',e=>{if(!DRAG)return;const st=PX/4,dy=Math.round((e.clientY-DRAG.y0)/st)*st;if(DRAG.mode=='resize')DRAG.el.style.height=Math.max(st,DRAG.h0+dy)+'px';else DRAG.el.style.top=Math.max(0,DRAG.top0+dy)+'px'});
+$('#content').addEventListener('pointercancel',()=>{if(DRAG){DRAG=null;render()}});
+$('#content').addEventListener('pointerup',async()=>{if(!DRAG)return;const {b,el,mode}=DRAG;DRAG=null;
+const top=parseFloat(el.style.top),h=parseFloat(el.style.height),snap=v=>Math.round(v/PX*60/15)*15,dur=Math.min(240,Math.max(15,snap(h)));
+if(mode=='resize'){if(dur==(b.duration_min||30))return render();return setBooking(b.id,{duration_min:dur},'Viewing length updated')}
+const dy=el.closest('.tg').dataset.day.split('-').map(Number),n=new Date(dy[0],dy[1]-1,dy[2],0,H0*60+snap(top));
+if(n.getTime()==new Date(b.starts_at).getTime())return render();
+if(n<new Date()){toast('Pick a future time.');return render()}
+if(!confirm(`Move ${b.property} (${b.client_name}) to ${fmt(n)}? The buyer will be notified.`))return render();
+await setBooking(b.id,{slot:fmt(n),starts_at:n.toISOString()},'Viewing rescheduled')});
+let NCH=null;
+function listen(){if(NCH){sb.removeChannel(NCH);NCH=null}
+NCH=sb.channel('notes-'+me.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${me.id}`},async pl=>{const x=pl.new;D.notes=D.notes||[];if(D.notes.some(n=>n.id==x.id))return;D.notes.unshift(x);lastNote=x.id;drawBell();toast('New: '+x.title);try{await loadAll()}catch(err){}render()}).subscribe(s=>{if(s=='CHANNEL_ERROR'||s=='TIMED_OUT')console.warn('Realtime unavailable, using polling')})}
+$('#gs').oninput=e=>{S.q=e.target.value;if(S.view!='properties')location.hash='properties';else render()};
+$('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'};
+addEventListener('hashchange',route);
+boot();
+</script></body></html>
