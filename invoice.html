@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Your invoice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#F5F7FA;color:#111827;font:15px/1.5 "Plus Jakarta Sans","DM Sans",system-ui,Arial,sans-serif}
+.wrap{max-width:780px;margin:0 auto}.sheet,.panel{background:#fff;border-radius:20px;padding:34px;box-shadow:0 4px 24px rgba(16,24,40,.08)}.panel{margin-top:16px}
+.top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:3px solid #0FA597;padding-bottom:18px}
+h1{margin:0;color:#0FA597;font-size:28px}h2{margin:0 0 10px;font-size:18px}.co{font-size:20px;font-weight:800}.mu{color:#4B5563}.meta{text-align:right}
+.stamp{display:inline-block;margin-top:6px;border:2px solid #0FA597;color:#0FA597;font-weight:800;padding:2px 12px;border-radius:6px;letter-spacing:2px}
+.cols{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0}.cols>div{flex:1;min-width:170px}.lbl{font-size:11px;font-weight:700;letter-spacing:1px;color:#6B7280;text-transform:uppercase}
+table{width:100%;border-collapse:collapse}th{background:#F3F4F6;text-align:left;padding:10px;font-size:12px}td{padding:10px;border-bottom:1px solid #E5E7EB}.r{text-align:right}
+.tot{width:60%;margin-left:auto;margin-top:8px}.tot td{border:0;padding:5px 10px}.tot .g td{font-size:19px;font-weight:800;border-top:2px solid #111827;padding-top:12px}
+.opt{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid #D1D5DB;border-radius:12px;margin-bottom:8px;cursor:pointer}.opt input{width:auto}
+.methods{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:#0FA597;color:#fff}button.sec{background:#fff;color:#111827;border:1px solid #D1D5DB}button.on{outline:3px solid #111827}button:disabled{opacity:.6;cursor:default}
+label.f{display:block;font-weight:600;margin:12px 0 4px}input[type=text],input[type=email],input[type=tel],input[type=number]{width:100%;padding:11px;border:1px solid #D1D5DB;border-radius:10px;font:inherit}
+.note{border-radius:12px;padding:12px 16px;margin-bottom:16px;background:#ECFDF5;color:#065F46}.err{background:#FEF2F2;color:#991B1B}.warn{background:#FFFBEB;color:#92400E}
+.foot{margin-top:20px;color:#4B5563;font-size:13px}.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:#ECFDF5;color:#065F46}.badge.d{background:#FEF3C7;color:#92400E}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;padding:0}.panel,.note,.noprint{display:none}}
+</style></head>
+<body><div class="wrap"><div id="msg"></div><div class="sheet" id="sheet"><p class="mu">Loading your invoice…</p></div><div class="panel noprint" id="pay" style="display:none"></div></div>
+<script>
+// Paste the same Project URL you use in the main app (Supabase > Project Settings > API)
+const SUPABASE_URL = 'https://nytfbnulvhhqfxkcabtt.supabase.co';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const day = iso => new Date(iso).toLocaleDateString([], {day: 'numeric', month: 'long', year: 'numeric'});
+const q = new URLSearchParams(location.search), token = q.get('t'), pid = q.get('pid');
+let DATA = null, kind = 'full', method = null;
+
+async function call(body) {
+  const r = await fetch(SUPABASE_URL + '/functions/v1/payments', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({token, ...body})
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+  return j;
+}
+const msg = (t, c = '') => { $('#msg').innerHTML = t ? `<div class="note ${c}">${esc(t)}</div>` : ''; };
+
+function render(d) {
+  DATA = d; const co = d.company;
+  $('#sheet').innerHTML = `
+    <div class="top"><div><div class="co">${esc(co.name)}</div><div class="mu">${esc(co.address)}<br>${esc(co.email)}${co.phone ? ' · ' + esc(co.phone) : ''}${co.tax_id ? '<br>Tax ID: ' + esc(co.tax_id) : ''}</div></div>
+    <div class="meta"><h1>INVOICE</h1><b>${esc(d.invoice_no)}</b><div class="mu">Date: ${day(d.date)}<br>Due: ${day(d.due)}</div><div class="stamp">${d.settled ? 'PAID' : d.paid > 0 ? 'PART-PAID' : 'DUE'}</div></div></div>
+    <div class="cols"><div><div class="lbl">Billed to</div><b>${esc(d.client)}</b></div>
+      <div><div class="lbl">Property</div><b>${esc(d.property)}</b>${d.location ? '<br><span class="mu">' + esc(d.location) + '</span>' : ''}</div>
+      ${d.agent ? '<div><div class="lbl">Your agent</div>' + esc(d.agent) + '</div>' : ''}</div>
+    <table><thead><tr><th>Description</th><th class="r">Amount</th></tr></thead><tbody><tr><td>Property transaction: ${esc(d.property)}</td><td class="r">${money(d.amount)}</td></tr></tbody></table>
+    <table class="tot"><tr><td>Subtotal</td><td class="r">${money(d.amount)}</td></tr>${d.tax_rate > 0 ? `<tr><td>Tax (${d.tax_rate}%)</td><td class="r">${money(d.tax)}</td></tr>` : ''}<tr><td><b>Total</b></td><td class="r"><b>${money(d.total)}</b></td></tr>${d.paid > 0 ? `<tr><td>Paid to date</td><td class="r">-${money(d.paid)}</td></tr>` : ''}<tr class="g"><td>${d.settled ? 'Balance' : 'Balance due'}</td><td class="r">${money(d.balance)}</td></tr></table>
+    ${d.plan.length ? `<h2 style="margin-top:24px">Instalment plan</h2><table><thead><tr><th>#</th><th>Due</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody>${d.plan.map(i => `<tr><td>${i.seq}</td><td>${day(i.due + 'T00:00:00')}</td><td class="r">${money(i.amount)}</td><td><span class="badge ${i.settled ? '' : 'd'}">${i.settled ? 'Paid' : (new Date(i.due + 'T00:00:00') < new Date() ? 'Overdue' : 'Upcoming')}</span></td></tr>`).join('')}</tbody></table>` : ''}
+    ${d.payments.length ? `<h2 style="margin-top:24px">Payments received</h2><table><tbody>${d.payments.map(p => `<tr><td>${day(p.at)}</td><td>${esc(p.method)}</td><td>${esc(p.receipt || '')}</td><td class="r">${money(p.amount)}</td></tr>`).join('')}</tbody></table>` : ''}
+    <p class="foot">${esc(co.terms)}</p>
+    <div class="noprint"><button class="sec" onclick="window.print()">Print / Save as PDF</button></div>`;
+  renderPay(d);
+}
+
+function renderPay(d) {
+  const p = $('#pay'), m = d.methods || {};
+  if (d.settled) { p.style.display = 'none'; return; }
+  p.style.display = 'block';
+  if (!m.ecocash && !m.card && !m.paypal) {
+    p.innerHTML = `<h2>Payment</h2><p class="mu">Online payment is not available for this invoice. Please contact ${esc(d.company.email || d.company.name)} to arrange payment.</p>`; return;
+  }
+  if (kind === 'next' && !d.next) kind = 'full';
+  if (kind === 'custom' && !d.part_ok) kind = 'full';
+  p.innerHTML = `<h2>Pay this invoice</h2>
+    <label class="opt"><input type="radio" name="k" value="full" ${kind === 'full' ? 'checked' : ''}> Pay the full balance (${money(d.balance)})</label>
+    ${d.next ? `<label class="opt"><input type="radio" name="k" value="next" ${kind === 'next' ? 'checked' : ''}> Pay the next instalment (${money(d.next.amount)}, due ${day(d.next.due + 'T00:00:00')})</label>` : ''}
+    ${d.part_ok ? `<label class="opt"><input type="radio" name="k" value="custom" ${kind === 'custom' ? 'checked' : ''}> Pay another amount</label><div id="cw" style="display:${kind === 'custom' ? 'block' : 'none'}"><label class="f" for="amt">Amount (USD, between ${money(d.min_payment)} and ${money(d.balance)})</label><input id="amt" type="number" min="${d.min_payment}" max="${d.balance}" step="0.01" value="${Math.min(d.balance, Math.max(d.min_payment, 0)).toFixed(2)}"></div>` : ''}
+    <h2 style="margin-top:20px">Pay with</h2>
+    <div class="methods">${m.ecocash ? `<button class="sec ${method === 'ecocash' ? 'on' : ''}" data-m="ecocash">EcoCash</button>` : ''}${m.card ? `<button class="sec ${method === 'card' ? 'on' : ''}" data-m="card">ZimSwitch / bank card</button>` : ''}${m.paypal ? `<button class="sec ${method === 'paypal' ? 'on' : ''}" data-m="paypal">PayPal</button>` : ''}</div>
+    <div id="mf" style="display:${method ? 'block' : 'none'}">
+      <div id="pw" style="display:${method === 'ecocash' ? 'block' : 'none'}"><label class="f" for="phone">EcoCash number</label><input id="phone" type="tel" placeholder="0771234567" autocomplete="tel"></div>
+      <label class="f" for="em">Email for your receipt${method === 'ecocash' ? '' : ' (optional)'}</label><input id="em" type="email" autocomplete="email">
+      <p style="margin-top:16px"><button id="go">${method === 'ecocash' ? 'Send EcoCash payment request' : method === 'paypal' ? 'Continue to PayPal' : 'Continue to secure card payment'}</button></p>
+      <p class="mu" style="font-size:13px">${method === 'ecocash' ? 'You will get a prompt on your phone to approve the payment with your EcoCash PIN.' : method === 'paypal' ? 'You will be taken to PayPal to approve the payment.' : 'You will be taken to Paynow\'s secure page where you can pay with ZimSwitch, Visa or Mastercard.'}</p>
+    </div><div id="wait"></div>`;
+  p.querySelectorAll('input[name=k]').forEach(r => r.onchange = () => { kind = r.value; $('#cw') && ($('#cw').style.display = kind === 'custom' ? 'block' : 'none'); });
+  p.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { method = b.dataset.m; renderPay(DATA); });
+  const go = $('#go'); if (go) go.onclick = start;
+}
+
+async function start() {
+  const go = $('#go'); msg('');
+  const body = {action: 'pay', kind, method, email: $('#em').value.trim(), phone: $('#phone') ? $('#phone').value.trim() : ''};
+  if (kind === 'custom') body.amount = $('#amt').value;
+  go.disabled = true; const old = go.textContent; go.textContent = 'Please wait…';
+  try {
+    const r = await call(body);
+    if (r.redirect_url) { location.href = r.redirect_url; return; }
+    $('#wait').innerHTML = `<div class="note warn" style="margin-top:14px">${esc(r.instructions)}<br><b>Waiting for your approval…</b></div>`;
+    poll(r.payment_id, 45);
+  } catch (e) { msg(e.message, 'err'); go.disabled = false; go.textContent = old; }
+}
+
+async function poll(id, tries) {
+  try {
+    const r = await call({action: 'status', payment_id: id});
+    if (r.status === 'paid') { msg('Payment received. Thank you! A receipt has been emailed to you if you gave an email address.'); return reload(); }
+    if (r.status === 'failed') { msg('The payment was not completed. You can try again.', 'err'); return reload(); }
+  } catch (e) { /* keep waiting */ }
+  if (tries > 0) setTimeout(() => poll(id, tries - 1), 4000);
+  else msg('We have not received confirmation yet. If you approved the payment it will appear here shortly; refresh this page in a minute.', 'warn');
+}
+
+async function reload() {
+  try { render(await call({action: 'view'})); } catch (e) { $('#sheet').innerHTML = '<p class="mu">' + esc(e.message) + '</p>'; }
+}
+
+(async function init() {
+  if (!token || SUPABASE_URL.startsWith('YOUR_')) { $('#sheet').innerHTML = '<p class="mu">This link is not valid.</p>'; return; }
+  await reload();
+  if (pid) {
+    msg('Checking your payment…');
+    const viaPaypal = q.get('pp');
+    try {
+      const r = await call({action: viaPaypal ? 'capture' : 'status', payment_id: pid});
+      if (r.status === 'paid') { msg('Payment received. Thank you! A receipt has been emailed to you if you gave an email address.'); await reload(); }
+      else if (r.status === 'failed') { msg('The payment was not completed. You can try again.', 'err'); await reload(); }
+      else poll(pid, 30);
+    } catch (e) { msg(e.message, 'err'); }
+    history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(token));
+  }
+})();
+</script></body></html>
